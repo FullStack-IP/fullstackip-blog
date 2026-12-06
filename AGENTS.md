@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents (Claude Code and others) when working with code in this repository.
 
 ## Project Overview
 
@@ -66,6 +66,11 @@ Defined in `src/content.config.ts`:
 - **Biome** enforces: tab indentation, double quotes, recommended lint rules
 - Relaxed rules for `.svelte`/`.astro` files (useConst off, noUnusedVariables off)
 - Commit convention: **Conventional Commits** (`feat:`, `fix:`, `chore:`, etc.)
+
+## Git Workflow
+
+- Commit directly on `master` by default; do not create a feature branch unless the user asks for one.
+- When a change is large or risky, ask the user whether to open a new branch before committing.
 
 ## Build Pipeline
 
