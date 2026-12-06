@@ -50,6 +50,15 @@ export const friendsConfig: FriendLink[] = [
 		weight: 8,
 		enabled: true,
 	},
+	{
+		title: "rice-awa的博客",
+		imgurl: "https://avatars.githubusercontent.com/u/141110807?v=4&size=64",
+		desc: "热爱编程，探索技术，分享知识。",
+		siteurl: "https://blog.rice-awa.top",
+		tags: ["Personal"],
+		weight: 7,
+		enabled: true,
+	},
 ];
 
 // 获取启用的友链并进行排序

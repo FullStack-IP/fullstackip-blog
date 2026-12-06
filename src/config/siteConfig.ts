@@ -9,18 +9,18 @@ export const siteConfig: SiteConfig = {
 	title: "Fullstack",
 
 	// 站点副标题
-	subtitle: "全栈社博客",
+	subtitle: "全栈博客",
 
 	// 站点 URL
 	site_url: "https://fullstackip.dpdns.org/",
 
 	// 站点描述
-	description: "全栈社的技术博客，记录全栈开发相关的文章与心得。",
+	description: "全栈的技术博客，记录全栈开发相关的文章与心得。",
 
 	// 站点关键词
 	keywords: [
 		"Fullstack",
-		"全栈社",
+		"全栈",
 		"Astro",
 		"ACGN",
 		"博客",
@@ -98,7 +98,7 @@ export const siteConfig: SiteConfig = {
 		// 3. 本地图片（src目录，自动优化但会增加构建时间）: { type: "image", value: "assets/images/logo.webp", alt: "Logo" }
 		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
-			// 由 assets/images/全栈社徽2026.png 压缩生成的 PNG，直接引用避免转换为 WebP
+			// 由 assets/images/全栈徽2026.png 压缩生成的 PNG，直接引用避免转换为 WebP
 			type: "image",
 			value: "/assets/images/logo.png",
 			alt: "Fullstack",

@@ -1,6 +1,6 @@
-# Fullstack 全栈社博客
+# Fullstack 全栈博客
 
-全栈社的技术博客，记录全栈开发相关的文章与心得。
+全栈的技术博客，记录全栈开发相关的文章与心得。
 
 <https://fullstackip.dpdns.org/>
 
