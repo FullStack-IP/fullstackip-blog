@@ -47,6 +47,9 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	// 留言板
 	links.push(LinkPresets.Guestbook);
 
+	// 贡献者统计
+	links.push(LinkPresets.Contributors);
+
 	// 我的及其子菜单
 	links.push({
 		name: "我的",
@@ -156,6 +159,11 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/guestbook/",
 		icon: "material-symbols:chat",
 		pageKey: "guestbook",
+	},
+	Contributors: {
+		name: "贡献者",
+		url: "/contributors/",
+		icon: "material-symbols:groups",
 	},
 	About: {
 		name: "关于我",
