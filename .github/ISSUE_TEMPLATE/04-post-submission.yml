@@ -72,18 +72,15 @@ body:
     id: content
     attributes:
       label: 正文
-      description: 直接粘贴 Markdown 原文即可，frontmatter 不用写，维护者会按上面的字段补全
+      description: 直接粘贴 Markdown 原文即可，frontmatter 不用写，维护者会按上面的字段补全。图片请直接拖进这个输入框（或粘贴剪贴板里的截图），会自动上传并插入到光标所在位置，方便边写边排版；也可以贴可公开访问的图片链接。提交前尽量先压缩，优先 WebP / AVIF
       placeholder: |
         ## 小标题
 
         正文内容……
+
+        ![图注](把图片拖到这里，或粘贴图片链接)
     validations:
       required: true
-  - type: textarea
-    id: images
-    attributes:
-      label: 图片
-      description: 把图片直接拖进这个输入框即可上传；也可以贴可公开访问的图片链接。请尽量先压缩，优先 WebP / AVIF
   - type: checkboxes
     id: license-consent
     attributes:
