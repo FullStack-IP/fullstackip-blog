@@ -115,7 +115,11 @@ const managerConfigStr = JSON.stringify({
         currentLrcIndex: -1,
         initialized: false,
         initializing: false,
-        error: null
+        error: null,
+        sourceIndex: 0, // Meting API currently used for audio URLs
+        triedSources: [], // APIs already tried for the current track
+        activeUrl: null, // src currently set on the audio element
+        wantPlaying: false // play() requested by the user or by auto-advance
     };
 
     // Map config playMode string to number
@@ -129,43 +133,105 @@ const managerConfigStr = JSON.stringify({
     }
 
     // ── Meting fetch ─────────────────────────────────────────
+    // An API can keep serving playlists while its url endpoint is dead, so the
+    // fallback APIs are candidates for the audio URL too, not only for the playlist.
+    var metingApis = [];
+    var metingSongs = []; // per API: normalized playlist, null when unavailable
+
+    function normalizeSongs(data) {
+        if (!Array.isArray(data)) return [];
+        return data.map(function (item) {
+            return {
+                name: item.title || item.name || 'Unknown',
+                artist: item.author || item.artist || 'Unknown',
+                url: item.url,
+                pic: item.pic || item.cover || '',
+                lrc: item.lrc
+            };
+        }).filter(function (song) { return !!song.url; });
+    }
+
+    async function fetchMetingSongs(baseApi) {
+        var m = config.meting;
+        var fetchUrl = baseApi
+            .replace(':server', m.server)
+            .replace(':type', m.type)
+            .replace(':id', m.id)
+            .replace(':r', Math.random());
+        if (m.auth) fetchUrl += '&auth=' + m.auth;
+
+        try {
+            var res = await fetch(fetchUrl);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var songs = normalizeSongs(await res.json());
+            if (songs.length === 0) throw new Error('Empty playlist');
+            return songs;
+        } catch (e) {
+            console.warn('Meting API failed for ' + baseApi, e);
+            return null;
+        }
+    }
+
     async function fetchMetingData() {
         if (!config.meting) return;
-        var m = config.meting;
-        var apis = [m.api].concat(m.fallbackApis || []);
+        metingApis = [config.meting.api].concat(config.meting.fallbackApis || []).filter(Boolean);
+        metingSongs = new Array(metingApis.length);
 
-        for (var i = 0; i < apis.length; i++) {
-            var baseApi = apis[i];
-            if (!baseApi) continue;
-            try {
-                var fetchUrl = baseApi
-                    .replace(':server', m.server)
-                    .replace(':type', m.type)
-                    .replace(':id', m.id)
-                    .replace(':r', Math.random());
-                if (m.auth) fetchUrl += '&auth=' + m.auth;
-
-                var res = await fetch(fetchUrl);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                var data = await res.json();
-
-                if (Array.isArray(data) && data.length > 0) {
-                    state.playlist = data.map(function (item) {
-                        return {
-                            name: item.title || item.name || 'Unknown',
-                            artist: item.author || item.artist || 'Unknown',
-                            url: item.url,
-                            pic: item.pic || item.cover || '',
-                            lrc: item.lrc
-                        };
-                    });
-                    return;
-                }
-            } catch (e) {
-                console.warn('Meting API failed for ' + baseApi, e);
+        for (var i = 0; i < metingApis.length; i++) {
+            var songs = await fetchMetingSongs(metingApis[i]);
+            metingSongs[i] = songs;
+            if (songs) {
+                state.playlist = songs;
+                state.sourceIndex = i;
+                return;
             }
         }
         throw new Error('All Meting APIs failed');
+    }
+
+    // ── Audio source ─────────────────────────────────────────
+    function setSource(url) {
+        state.activeUrl = url;
+        audio.src = url;
+    }
+
+    function findSong(songs, track) {
+        var name = String(track.name || '').toLowerCase().replace(/\s+/g, '');
+        for (var i = 0; i < songs.length; i++) {
+            if (String(songs[i].name || '').toLowerCase().replace(/\s+/g, '') === name) return songs[i];
+        }
+        return null;
+    }
+
+    // Move the current track to the next API that has not been tried for it yet.
+    async function tryNextSource(ver) {
+        var track = state.playlist[state.currentIndex];
+        if (!track || config.mode !== 'meting' || !config.meting) return false;
+
+        for (var i = 0; i < metingApis.length; i++) {
+            if (state.triedSources[i]) continue;
+            state.triedSources[i] = true;
+            if (metingSongs[i] === undefined) metingSongs[i] = await fetchMetingSongs(metingApis[i]);
+            if (ver !== loadVersion) return false; // track changed while fetching
+            var songs = metingSongs[i];
+            var match = songs && findSong(songs, track);
+            if (!match) continue;
+            state.sourceIndex = i;
+            setSource(match.url);
+            return true;
+        }
+        return false;
+    }
+
+    function requestPlay(ver) {
+        return audio.play().then(function () {
+            if (ver !== loadVersion) return; // stale, discard
+            state.isPlaying = true;
+            emit('fm:play-state', { isPlaying: true });
+        }).catch(function (e) {
+            if (e.name === 'AbortError') return; // interrupted by new load
+            console.warn('Autoplay blocked:', e);
+        });
     }
 
     // ── Lyrics ───────────────────────────────────────────────
@@ -206,23 +272,25 @@ const managerConfigStr = JSON.stringify({
         state.currentIndex = index;
         var track = state.playlist[index];
         var ver = ++loadVersion;
+        state.wantPlaying = !!autoPlay;
 
-        audio.src = track.url;
+        // Start from the last API that served a playable URL, when it has this song.
+        var url = track.url;
+        if (state.sourceIndex > 0) {
+            var match = findSong(metingSongs[state.sourceIndex] || [], track);
+            if (match) url = match.url;
+            else state.sourceIndex = 0;
+        }
+        state.triedSources = [];
+        state.triedSources[state.sourceIndex] = true;
+        setSource(url);
 
         loadLyrics(track);
 
         emit('fm:track', { index: index, track: track, autoPlay: !!autoPlay });
 
         if (autoPlay) {
-            audio.play().then(function () {
-                if (ver !== loadVersion) return; // stale, discard
-                state.isPlaying = true;
-                emit('fm:play-state', { isPlaying: true });
-            }).catch(function (e) {
-                if (ver !== loadVersion) return; // stale, discard
-                if (e.name === 'AbortError') return; // interrupted by new load
-                console.warn('Autoplay blocked:', e);
-            });
+            requestPlay(ver);
         } else {
             state.isPlaying = false;
             emit('fm:play-state', { isPlaying: false });
@@ -232,11 +300,10 @@ const managerConfigStr = JSON.stringify({
     // ── Playback controls ────────────────────────────────────
     function togglePlay() {
         if (audio.paused) {
-            audio.play().then(function () {
-                state.isPlaying = true;
-                emit('fm:play-state', { isPlaying: true });
-            });
+            state.wantPlaying = true;
+            requestPlay(loadVersion);
         } else {
+            state.wantPlaying = false;
             audio.pause();
             state.isPlaying = false;
             emit('fm:play-state', { isPlaying: false });
@@ -246,7 +313,8 @@ const managerConfigStr = JSON.stringify({
     function playNext(auto) {
         if (state.playMode === 1 && auto) {
             audio.currentTime = 0;
-            audio.play();
+            state.wantPlaying = true;
+            requestPlay(loadVersion);
             return;
         }
         var nextIndex;
@@ -345,8 +413,23 @@ const managerConfigStr = JSON.stringify({
     });
 
     audio.addEventListener('error', function () {
-        state.error = 'Audio playback error';
-        emit('fm:error', { message: state.error });
+        if (audio.getAttribute('src') !== state.activeUrl) return; // source already replaced
+        var ver = loadVersion;
+        tryNextSource(ver).then(function (switched) {
+            if (ver !== loadVersion) return; // track changed while switching
+            if (switched) {
+                state.error = null;
+                // Re-announce the track so the UI drops any error shown for the dead source.
+                emit('fm:track', { index: state.currentIndex, track: state.playlist[state.currentIndex], autoPlay: state.wantPlaying });
+                if (state.wantPlaying) requestPlay(ver);
+                return;
+            }
+            state.error = 'Audio playback error';
+            state.isPlaying = false;
+            state.wantPlaying = false;
+            emit('fm:play-state', { isPlaying: false });
+            emit('fm:error', { message: state.error });
+        });
     });
 
     // ── Init (idempotent) ────────────────────────────────────
