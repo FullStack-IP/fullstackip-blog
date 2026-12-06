@@ -1,0 +1,98 @@
+name: 文章投稿
+description: 不会用 Git 也没关系——在这里把文章交给维护者，代为整理并提交
+title: "【投稿】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢投稿！填完下面的内容即可，维护者会帮你整理成符合站点规范的 Markdown 并提交，署名仍然是你的。
+
+        - 投稿前建议先看一眼[贡献者指南](https://github.com/FullStack-IP/fullstackip-blog?tab=contributing-ov-file)里的文章要求。
+        - **授权提示**：博客内的文章默认以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 授权发布（署名-非商业性使用-相同方式共享）。转载、翻译或需要特殊授权的文章，请在「原文链接与授权说明」里写明。
+  - type: input
+    id: author
+    attributes:
+      label: 署名
+      description: 文章里显示的作者名
+      placeholder: 例如：Fullstack
+    validations:
+      required: true
+  - type: input
+    id: github-id
+    attributes:
+      label: GitHub ID
+      description: 选填。方便维护者 @ 你确认细节
+      placeholder: 例如：rice-awa
+  - type: input
+    id: summary
+    attributes:
+      label: 一句话摘要
+      description: 用于列表页、SEO 与 RSS，建议 20~60 字
+    validations:
+      required: true
+  - type: checkboxes
+    id: tags
+    attributes:
+      label: 标签
+      description: 决定文章出现在哪些页面，可多选
+      options:
+        - label: 主线（进入主线探索模式）
+        - label: 前端
+        - label: 后端
+        - label: AI
+        - label: MC
+  - type: input
+    id: tags-other
+    attributes:
+      label: 其他标签与分类
+      description: 选填。上面的标签之外还想加的标签，以及文章分类
+      placeholder: 例如：标签 Git、分类 教程
+  - type: input
+    id: mainline-number
+    attributes:
+      label: 主线编号
+      description: 选了「主线」才需要填，三位数字，决定文章在主线里的顺序
+      placeholder: 例如：002
+  - type: dropdown
+    id: source-type
+    attributes:
+      label: 来源
+      options:
+        - 原创
+        - 转载
+        - 翻译
+    validations:
+      required: true
+  - type: input
+    id: source-link
+    attributes:
+      label: 原文链接与授权说明
+      description: 转载或翻译请填写原文链接，并说明授权情况；原创可留空
+  - type: textarea
+    id: content
+    attributes:
+      label: 正文
+      description: 直接粘贴 Markdown 原文即可，frontmatter 不用写，维护者会按上面的字段补全
+      placeholder: |
+        ## 小标题
+
+        正文内容……
+    validations:
+      required: true
+  - type: textarea
+    id: images
+    attributes:
+      label: 图片
+      description: 把图片直接拖进这个输入框即可上传；也可以贴可公开访问的图片链接。请尽量先压缩，优先 WebP / AVIF
+  - type: checkboxes
+    id: license-consent
+    attributes:
+      label: 授权确认
+      options:
+        - label: 我确认有权发布这篇文章，并同意它以 CC BY-NC-SA 4.0 授权发布；若为转载或翻译且授权不同，我已在「原文链接与授权说明」里写明
+          required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 其他说明
+      description: 选填。封面图想法、需要维护者配合的地方等

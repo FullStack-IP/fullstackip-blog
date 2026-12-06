@@ -75,3 +75,5 @@ pnpm new-post hello-world
 ## 许可证
 
 [MIT](./LICENSE)。原始版权归 saicaca 与 CuteLeaf 所有。
+
+博客内的文章默认以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 授权发布，与代码的 MIT 许可无关。
