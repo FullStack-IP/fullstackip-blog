@@ -18,6 +18,15 @@
   --font-sans:
     'Roboto', 'sans-serif', ui-sans-serif, system-ui, sans-serif,
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /* 导航栏容器断点：按导航栏行自身的宽度判断（而不是视口），
+     这样 92vw / 通栏两种宽度配置下都能在刚好放得下时展开。
+     nav-links  —— 显示文字链接（链接图标隐藏），搜索框收成图标按钮
+     nav-icons  —— 链接图标显示
+     nav-search —— 展开完整搜索框 */
+  --container-nav-links: 64rem;
+  --container-nav-icons: 76rem;
+  --container-nav-search: 83rem;
 }
 
 /* 自定义工具类 - Tailwind v4 使用 @utility 定义 */

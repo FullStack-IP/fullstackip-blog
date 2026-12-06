@@ -292,12 +292,3 @@ body.wallpaper-transparent .float-panel {
         margin: 0 !important;
     }
 }
-
-/* ============================================
- * 小于1280px时隐藏导航栏菜单图标
- * ============================================ */
-@media (max-width: 1279px) {
-    .navbar-icon {
-        display: none !important;
-    }
-}
