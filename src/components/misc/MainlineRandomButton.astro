@@ -1,0 +1,62 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	items: { id: string; title: string; url: string }[];
+	excludeId?: string;
+	label?: string;
+	class?: string;
+}
+
+const {
+	items,
+	excludeId = "",
+	label = "随机一篇主线",
+	class: className,
+} = Astro.props;
+
+// 主线文章不足两篇时没有可随机的目标，按钮置灰
+const disabled = items.length <= 1;
+const pool = excludeId ? items.filter((item) => item.id !== excludeId) : items;
+---
+
+{
+  items.length > 0 && (
+    <button
+      type="button"
+      class:list={[
+        "mainline-random-btn btn-regular h-11 px-4 rounded-lg gap-2 font-bold text-(--btn-content)",
+        "disabled:opacity-50 disabled:cursor-not-allowed",
+        className,
+      ]}
+      data-items={JSON.stringify(pool.length > 0 ? pool : items)}
+      disabled={disabled}
+      aria-label={label}
+    >
+      <Icon is:inline name="material-symbols:shuffle" class="text-[1.25rem]" />
+      <span class="text-sm">{label}</span>
+    </button>
+  )
+}
+
+<script>
+  import { navigateToPage } from "@/utils/navigation-utils";
+
+  type WindowWithFlag = Window & { __mainlineRandomBound?: boolean };
+
+  const win = window as WindowWithFlag;
+  if (!win.__mainlineRandomBound) {
+    win.__mainlineRandomBound = true;
+    // 事件委托到 document：Swup 换页后按钮是新的，监听器只需注册一次
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element | null;
+      const button = target?.closest<HTMLButtonElement>(
+        ".mainline-random-btn",
+      );
+      if (!button || button.disabled) return;
+      const items = JSON.parse(button.dataset.items || "[]") as { url: string }[];
+      if (items.length === 0) return;
+      navigateToPage(items[Math.floor(Math.random() * items.length)].url);
+    });
+  }
+</script>

@@ -1,0 +1,60 @@
+---
+import { Icon } from "astro-icon/components";
+import { topicConfig } from "@/config/topicConfig";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@/utils/content-utils";
+import { getTopicUrl } from "@/utils/url-utils";
+
+const allBlogPosts = await getSortedPosts();
+const topics = topicConfig.topics.map((topic) => ({
+	...topic,
+	count: allBlogPosts.filter((post) => post.data.tags.includes(topic.tag))
+		.length,
+}));
+const totalPosts = topics.reduce((sum, topic) => sum + topic.count, 0);
+---
+
+<MainGridLayout title="主题模式" description="按主题浏览文章：前端、后端、AI、MC。">
+  <!-- 页面标题 -->
+  <div class="card-base px-8 py-6 mb-4">
+    <div class="text-2xl font-bold text-(--primary) mb-2">主题模式</div>
+    <p class="text-30 text-sm">
+      按主题看文章 · 共 {totalPosts} 篇
+    </p>
+  </div>
+
+  <!-- 主题卡片列表 -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    {
+      topics.map((topic, index) => (
+        <a
+          href={getTopicUrl(topic.slug)}
+          class="card-base p-6 flex items-center gap-4 group onload-animation"
+          style={`animation-delay: calc(var(--content-delay) + ${index * 50}ms);`}
+        >
+          <div class="shrink-0 w-14 h-14 rounded-full bg-(--primary)/10 group-hover:bg-(--primary)/20 flex items-center justify-center transition-colors">
+            <Icon is:inline
+              name={topic.icon}
+              class="text-3xl text-(--primary)"
+            />
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-lg font-bold text-90 truncate group-hover:text-(--primary) transition-colors">
+              {topic.name}
+            </h2>
+            <p class="text-sm text-30 mt-1 line-clamp-2">{topic.description}</p>
+            <p class="text-sm text-30 mt-1 group-hover:text-(--primary)/60 transition-colors">
+              {topic.count} 篇文章
+            </p>
+          </div>
+          <div class="shrink-0">
+            <Icon is:inline
+              name="material-symbols:chevron-right-rounded"
+              class="text-2xl text-30 group-hover:text-(--primary) transition-colors"
+            />
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</MainGridLayout>

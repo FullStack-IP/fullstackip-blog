@@ -1,7 +1,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { getCategoryUrl } from "@utils/url-utils";
+import { getCategoryUrl, removeFileExtension } from "@utils/url-utils";
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts() {
@@ -51,6 +51,44 @@ export async function getSortedPostsList(): Promise<PostForList[]> {
 
 	return sortedPostsList;
 }
+
+/**
+ * 主线系列：tags 含该标签的文章即为主线文章，
+ * 顺序由文件名的数字后缀决定（如 mainline-001 → 1）
+ */
+export const MAINLINE_TAG = "主线";
+
+function getMainlineOrder(id: string): number | null {
+	const match = /(\d+)$/.exec(removeFileExtension(id));
+	return match ? Number.parseInt(match[1], 10) : null;
+}
+
+function isMainlinePost(post: CollectionEntry<"posts">): boolean {
+	return post.data.tags.includes(MAINLINE_TAG);
+}
+
+/**
+ * 获取主线系列文章，按主线编号升序；
+ * 文件名没有数字后缀的文章排在最后，按发布时间升序
+ */
+export async function getMainlinePosts(): Promise<CollectionEntry<"posts">[]> {
+	const allBlogPosts = await getRawSortedPosts();
+
+	return allBlogPosts.filter(isMainlinePost).sort((a, b) => {
+		const orderA = getMainlineOrder(a.id);
+		const orderB = getMainlineOrder(b.id);
+		if (orderA !== null && orderB !== null) {
+			return orderA - orderB || a.id.localeCompare(b.id);
+		}
+		if (orderA !== null) return -1;
+		if (orderB !== null) return 1;
+		return (
+			new Date(a.data.published).getTime() -
+			new Date(b.data.published).getTime()
+		);
+	});
+}
+
 export type Tag = {
 	name: string;
 	count: number;

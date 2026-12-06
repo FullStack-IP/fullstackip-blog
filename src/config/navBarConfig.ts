@@ -33,6 +33,14 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
+	// 阅读模式及其子菜单
+	links.push({
+		name: "阅读模式",
+		url: "#",
+		icon: "material-symbols:explore",
+		children: [LinkPresets.Mainline, LinkPresets.Topics],
+	});
+
 	// 友链
 	links.push(LinkPresets.Friends);
 
@@ -120,6 +128,16 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		name: "标签",
 		url: "/tags/",
 		icon: "material-symbols:tag-rounded",
+	},
+	Mainline: {
+		name: "主线探索",
+		url: "/mainline/",
+		icon: "material-symbols:route",
+	},
+	Topics: {
+		name: "主题模式",
+		url: "/topics/",
+		icon: "material-symbols:category",
 	},
 	Friends: {
 		name: "友链",

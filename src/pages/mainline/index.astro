@@ -1,0 +1,91 @@
+---
+import MainlineRandomButton from "@components/misc/MainlineRandomButton.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getMainlinePosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostUrlBySlug } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+const posts = await getMainlinePosts();
+const items = posts.map((post) => ({
+	id: post.id,
+	title: post.data.title,
+	url: getPostUrlBySlug(post.id),
+}));
+const firstPost = items[0];
+---
+
+<MainGridLayout title="主线探索模式" description="按顺序推进主线系列，也可以随机抽一篇。">
+  <!-- 页面标题 -->
+  <div class="card-base px-8 py-6 mb-4">
+    <div class="flex flex-wrap items-baseline gap-3 mb-2">
+      <div class="text-2xl font-bold text-(--primary)">主线探索模式</div>
+      <span class="text-sm text-30">{posts.length} 篇</span>
+    </div>
+    <p class="text-30 text-sm mb-4">
+      按编号顺序推进，也可以随机抽一篇主线文章。
+    </p>
+    {
+      firstPost && (
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href={firstPost.url}
+            class="btn-regular h-11 px-4 rounded-lg gap-2 font-bold text-(--btn-content)"
+          >
+            <Icon is:inline
+              name="material-symbols:play-arrow-rounded"
+              class="text-[1.25rem]"
+            />
+            <span class="text-sm">
+              {posts.length > 1 ? "从第一篇开始" : "开始阅读"}
+            </span>
+          </a>
+          <MainlineRandomButton items={items} />
+        </div>
+      )
+    }
+  </div>
+
+  <!-- 主线文章列表 -->
+  {
+    posts.length > 0 ? (
+      <div class="card-base p-5 md:p-6 flex flex-col mb-4">
+        {posts.map((post, idx) => (
+          <a
+            href={getPostUrlBySlug(post.id)}
+            class:list={[
+              "group flex items-center gap-3 px-3 py-3 -mx-1 rounded-lg",
+              "transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98]",
+              idx < posts.length - 1 &&
+                "border-b border-dashed border-(--line-divider)",
+            ]}
+          >
+            <div class="shrink-0 w-8 h-8 rounded-md bg-(--enter-btn-bg) text-(--primary) flex items-center justify-center text-sm font-bold transition">
+              {String(idx + 1).padStart(3, "0")}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-sm md:text-base text-black/75 dark:text-white/75 truncate transition group-hover:text-(--primary)">
+                {post.data.title}
+              </div>
+              <div class="text-xs text-black/30 dark:text-white/30 transition mt-0.5 truncate">
+                {post.data.description || formatDateToYYYYMMDD(post.data.published)}
+              </div>
+            </div>
+            <Icon is:inline
+              name="material-symbols:chevron-right-rounded"
+              class="shrink-0 text-xl text-black/15 dark:text-white/15 transition group-hover:text-(--primary) group-hover:translate-x-0.5"
+            />
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="card-base px-8 py-12 text-center">
+        <Icon is:inline
+          name="material-symbols:route"
+          class="text-5xl text-30 mx-auto mb-4"
+        />
+        <p class="text-30">还没有主线文章，给文章打上「主线」标签就会出现在这里。</p>
+      </div>
+    )
+  }
+</MainGridLayout>

@@ -1,0 +1,61 @@
+---
+import { Icon } from "astro-icon/components";
+import PostPage from "@/components/layout/PostPage.astro";
+import { topicConfig } from "@/config/topicConfig";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@/utils/content-utils";
+import { url } from "@/utils/url-utils";
+
+export async function getStaticPaths() {
+	const allBlogPosts = await getSortedPosts();
+	return topicConfig.topics.map((topic) => ({
+		params: { topic: topic.slug },
+		props: {
+			topic,
+			posts: allBlogPosts.filter((post) => post.data.tags.includes(topic.tag)),
+		},
+	}));
+}
+
+const { topic, posts } = Astro.props;
+---
+
+<MainGridLayout title={`${topic.name} · 主题模式`} description={topic.description}>
+  <!-- 页面标题 -->
+  <div class="card-base px-8 py-6 mb-4">
+    <div class="flex flex-wrap items-center gap-3 mb-2">
+      <Icon is:inline name={topic.icon} class="text-3xl text-(--primary)" />
+      <div class="text-2xl font-bold text-(--primary)">{topic.name}</div>
+    </div>
+    <p class="text-30 text-sm mb-4">
+      {topic.description} · {posts.length} 篇文章
+    </p>
+    <a
+      href={url("/topics/")}
+      class="btn-regular h-11 px-4 rounded-lg gap-2 font-bold text-(--btn-content) inline-flex"
+    >
+      <Icon is:inline
+        name="material-symbols:chevron-left-rounded"
+        class="text-[1.5rem]"
+      />
+      <span class="text-sm">返回主题列表</span>
+    </a>
+  </div>
+
+  <!-- 该主题下的文章 -->
+  {
+    posts.length > 0 ? (
+      <PostPage page={{ data: posts }} />
+    ) : (
+      <div class="card-base px-8 py-12 text-center">
+        <Icon is:inline
+          name="material-symbols:article-outline"
+          class="text-5xl text-30 mx-auto mb-4"
+        />
+        <p class="text-30">
+          「{topic.tag}」主题下还没有文章，给文章打上这个标签就会出现在这里。
+        </p>
+      </div>
+    )
+  }
+</MainGridLayout>

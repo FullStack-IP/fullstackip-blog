@@ -54,6 +54,14 @@ export function getCategoryUrl(category: string | null): string {
 	return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
 }
 
+export function getMainlineUrl(): string {
+	return url("/mainline/");
+}
+
+export function getTopicUrl(topic: string): string {
+	return url(`/topics/${topic}/`);
+}
+
 export function getDir(path: string): string {
 	// 移除文件扩展名
 	const pathWithoutExt = removeFileExtension(path);

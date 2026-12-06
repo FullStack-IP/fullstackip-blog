@@ -1,0 +1,97 @@
+---
+import MainlineRandomButton from "@components/misc/MainlineRandomButton.astro";
+import { getMainlineUrl } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	index: number;
+	total: number;
+	prev?: { title: string; url: string };
+	next?: { title: string; url: string };
+	items: { id: string; title: string; url: string }[];
+	currentId: string;
+	class?: string;
+}
+
+const {
+	index,
+	total,
+	prev,
+	next,
+	items,
+	currentId,
+	class: className,
+} = Astro.props;
+
+const linkClass =
+	"btn-card h-11 px-3 rounded-lg gap-1 text-sm font-bold text-black/75 dark:text-white/75";
+const disabledClass =
+	"btn-card disabled h-11 px-3 rounded-lg gap-1 text-sm font-bold text-black/30 dark:text-white/30";
+---
+
+<div
+  class:list={[
+    "card-base px-4 py-3 mb-4 flex flex-wrap items-center gap-3",
+    className,
+  ]}
+>
+  <a
+    href={getMainlineUrl()}
+    class="flex items-center gap-2 font-bold text-(--primary) transition hover:opacity-80"
+  >
+    <Icon is:inline name="material-symbols:route" class="text-xl" />
+    <span>主线 {index}/{total}</span>
+  </a>
+
+  <div class="flex flex-wrap items-center gap-2 ml-auto">
+    {
+      prev ? (
+        <a
+          href={prev.url}
+          class={linkClass}
+          aria-label={`上一条主线：${prev.title}`}
+        >
+          <Icon is:inline
+            name="material-symbols:chevron-left-rounded"
+            class="text-[1.5rem] text-(--primary)"
+          />
+          <span class="hidden sm:inline">上一条</span>
+        </a>
+      ) : (
+        <div class={disabledClass} aria-disabled="true">
+          <Icon is:inline
+            name="material-symbols:chevron-left-rounded"
+            class="text-[1.5rem]"
+          />
+          <span class="hidden sm:inline">上一条</span>
+        </div>
+      )
+    }
+
+    <MainlineRandomButton items={items} excludeId={currentId} />
+
+    {
+      next ? (
+        <a
+          href={next.url}
+          class={linkClass}
+          aria-label={`下一条主线：${next.title}`}
+        >
+          <span class="hidden sm:inline">下一条</span>
+          <Icon is:inline
+            name="material-symbols:chevron-right-rounded"
+            class="text-[1.5rem] text-(--primary)"
+          />
+        </a>
+      ) : (
+        <div class={disabledClass} aria-disabled="true">
+          <span class="hidden sm:inline">下一条</span>
+          <Icon is:inline
+            name="material-symbols:chevron-right-rounded"
+            class="text-[1.5rem]"
+          />
+        </div>
+      )
+    }
+  </div>
+</div>
