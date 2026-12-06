@@ -13,7 +13,7 @@ draft: false
 
 本博客是想帮助更多想在 AI 时代下学习信息技术、却又不知道如何下手的人（其实不止信息技术）。当然，也会有一些比较“高级”的文章，希望能对你有帮助！
 
-如果你觉得某篇文章不错，欢迎分享给你身边的人。此外，我们也非常欢迎各位大佬贡献文章。在[这里]（放贡献者统计页）可以看到所有贡献者及其文章数，具体规则详见 GitHub 仓库中的[贡献者指南](https://github.com/FullStack-IP/fullstackip-blog?tab=contributing-ov-file)
+如果你觉得某篇文章不错，欢迎分享给你身边的人。此外，我们也非常欢迎各位大佬贡献文章。在[贡献者统计页](/contributors/)可以看到所有贡献者及其文章数，具体规则详见 GitHub 仓库中的[贡献者指南](https://github.com/FullStack-IP/fullstackip-blog?tab=contributing-ov-file)
 
 此外，看懂本博客的文章可能需要一些最基本的电脑知识，比如怎么新建文件夹。如果不会的话，建议先看看这个捏：[你缺失的那门信息课](https://www.criwits.top/missing/)
 

@@ -2,6 +2,7 @@ export type { AnalyticsConfig } from "./analyticsConfig";
 export type { AnnouncementConfig } from "./announcementConfig";
 export type { BackgroundWallpaperConfig } from "./backgroundWallpaper";
 export type { CommentConfig } from "./commentConfig";
+export type { ContributorsConfig } from "./contributorsConfig";
 export type { CoverImageConfig } from "./coverImageConfig";
 export type { SakuraConfig } from "./effectsConfig";
 export type {
